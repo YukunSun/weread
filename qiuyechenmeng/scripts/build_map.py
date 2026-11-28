@@ -816,9 +816,10 @@ def main():
     write_figure()
     ET.register_namespace('', KML)
     name='艽野尘梦_阅读地图'
-    (output_path('maps', name + '.kml')).write_bytes(make_map())
+    # The full reading map is maintained in Google Earth and exported as KML.
+    reading_map = (ROOT / 'maps' / (name + '.kml')).read_bytes()
     with zipfile.ZipFile(ROOT/(name+'.kmz'),'w',zipfile.ZIP_DEFLATED) as z:
-        z.writestr('doc.kml',make_map(True))
+        z.writestr('doc.kml', reading_map)
         for phase,(_,color,_) in PHASES.items():
             z.writestr('icons/'+phase+'.png',png(color))
             z.writestr('icons/'+phase+'_uncertain.png',png('#ffb347',True))
@@ -1051,7 +1052,7 @@ def main():
 
 一、打开方式
 文件路径以本书目录为基准。主地图 KMZ 在根目录，专题地图在 maps/，说明在 docs/，表格在 tables/，对读图件在 figures/。
-推荐使用“艽野尘梦_阅读地图.kmz”：与KML包含相同地点和连线，并内置全部点标图标。
+推荐使用“艽野尘梦_阅读地图.kmz”，它打包自 Google 地球的完整阅读地图 KML。
 若先前已导入耗时与距离版，仅导入“艽野尘梦_小地名补充.kmz”即可增加俄洛桥等小地名，避免重复主要地点。
 完整版和小地名补充版二选一；不要同时加载两者中的08小地名图层。
 Google Earth Pro：文件 → 打开，选择KML或KMZ；在左侧展开各章图层。
