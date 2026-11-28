@@ -36,6 +36,7 @@ from binzhou_context import add_binzhou_context, point_html as binzhou_point_htm
 from output_paths import output_path
 
 ROOT = Path(__file__).resolve().parents[1]
+WILDERNESS_RESERVES_KMZ = ROOT / 'maps' / '艽野尘梦_可可西里与阿尔金山无人区.kmz'
 TIMINGS = json.loads((ROOT/'data'/'行程耗时.json').read_text(encoding='utf-8'))
 MINOR_PLACES = json.loads((ROOT/'data'/'小地名.json').read_text(encoding='utf-8'))
 KML = 'http://www.opengis.net/kml/2.2'
@@ -707,6 +708,12 @@ def make_map(bundled=False):
     add_dulan_golmud(doc,el,view,kcolor,bundled)
     add_dangaer_context(doc,el,view)
     add_binzhou_context(doc,el,view)
+    with zipfile.ZipFile(WILDERNESS_RESERVES_KMZ) as archive:
+        reserves = ET.fromstring(archive.read('doc.kml')).find(f'{{{KML}}}Document')
+    reserves.tag = f'{{{KML}}}Folder'
+    name = reserves.find(f'{{{KML}}}name')
+    name.text = '18 ' + name.text
+    doc.append(reserves)
     return serialize(root)
 
 def make_history_supplement(bundled=False):
@@ -826,6 +833,8 @@ def main():
         for sid,color,hollow in [('point','#8ad4ff',False),('uncertain','#ffc66d',True),('measure','#cbd5e1',False)]:
             z.writestr('icons/post_'+sid+'.png',png(color,hollow))
         pack_annotation11_sources(z)
+        with zipfile.ZipFile(WILDERNESS_RESERVES_KMZ) as source:
+            z.writestr('licenses/wilderness-reserves.txt', source.read('LICENSE-Source.txt'))
     event_map='艽野尘梦_北返荒原事件候选'
     (output_path('maps', event_map + '.kml')).write_bytes(make_wilderness_event_supplement())
     with zipfile.ZipFile(output_path('maps', event_map + '.kmz'),'w',zipfile.ZIP_DEFLATED) as z:
